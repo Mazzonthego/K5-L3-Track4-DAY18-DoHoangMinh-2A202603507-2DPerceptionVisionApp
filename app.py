@@ -78,8 +78,8 @@ def main() -> None:
 
         st.header("Tham số")
         model_path = st.text_input("Model", DEFAULT_MODEL)
-        imgsz = st.select_slider("imgsz", [512, 640, 768, 960, 1280], value=640)
-        conf = st.slider("conf", 0.05, 0.8, 0.25, 0.05)
+        imgsz = st.select_slider("imgsz", [512, 640, 768, 960, 1280], value=960)
+        conf = st.slider("conf", 0.05, 0.8, 0.10, 0.05)
         fps = st.slider("Tần suất lấy mẫu (fps)", 0.5, 4.0, 2.0, 0.5)
         max_min = st.slider("Chỉ xử lý N phút đầu (0 = cả video)", 0, 30, 3)
         with st.expander("Ngưỡng quyết định"):
@@ -87,6 +87,8 @@ def main() -> None:
             static = st.slider("Bóng đứng yên (giây)", 3.0, 60.0, 10.0, 1.0)
             min_cut = st.slider("Đoạn tối thiểu để cắt (giây)", 3.0, 60.0, 10.0, 1.0)
             pad = st.slider("Giữ thêm 2 đầu (giây)", 0.0, 6.0, 2.0, 0.5)
+            max_ball_px = st.slider("Bỏ box rộng hơn (px, 0 = tắt)", 0.0, 80.0, 0.0, 2.0)
+            min_ball_px = st.slider("Bỏ box nhỏ hơn (px, 0 = tắt)", 0.0, 20.0, 0.0, 1.0)
 
         run = st.button("▶ Phân tích", type="primary", use_container_width=True)
 
@@ -108,6 +110,7 @@ def main() -> None:
             res = process(video_path, model_path, str(DATA / "out"), sample_fps=fps,
                           imgsz=imgsz, conf=conf, lost_secs=lost, static_secs=static,
                           min_cut_s=min_cut, pad_s=pad, max_seconds=max_min * 60,
+                          max_ball_px=max_ball_px, min_ball_px=min_ball_px,
                           model=model, stills=3,
                           progress=lambda f, m: bar.progress(min(1.0, f), text=m))
             bar.progress(1.0, text="Đang cắt video...")

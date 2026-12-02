@@ -25,6 +25,9 @@ def load_detections(path: Path) -> list[tuple[float, float, float]]:
         return rows
     with path.open(encoding="utf-8") as fh:
         for r in csv.DictReader(fh):
+            # bo qua detection chua duoc xac nhan (nhieu don le)
+            if r.get("confirmed") == "0":
+                continue
             rows.append((float(r["time_s"]), float(r["cx"]), float(r["cy"])))
     return rows
 

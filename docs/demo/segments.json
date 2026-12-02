@@ -1,63 +1,67 @@
 {
   "cuts": [
     [
-      1234.73,
-      1249.24
+      427.93,
+      444.94
     ],
     [
-      1261.26,
-      1278.27
+      574.58,
+      612.61
     ],
     [
-      1427.93,
-      1443.94
+      616.12,
+      630.13
     ]
   ],
   "keep": [
     [
-      1180.0,
-      1234.73
+      400.0,
+      427.93
     ],
     [
-      1249.24,
-      1261.26
+      444.94,
+      574.58
     ],
     [
-      1278.27,
-      1427.93
+      612.61,
+      616.12
     ],
     [
-      1443.94,
-      1480.0
+      630.13,
+      700.0
     ]
   ],
   "summary": {
     "video": "data/raw_match.mp4",
     "duration_s": 1737.92,
     "analyzed_s": [
-      1180.0,
-      1480.0
+      400.0,
+      700.0
     ],
-    "n_samples": 600,
-    "detected_frac": 0.353,
-    "cut_seconds": 47.5,
-    "cut_pct": 15.8,
-    "keep_seconds": 252.5,
+    "n_samples": 599,
+    "detected_frac": 0.516,
+    "raw_detected_frac": 0.594,
+    "cut_seconds": 69.1,
+    "cut_pct": 23.0,
+    "keep_seconds": 231.0,
     "n_cuts": 3,
-    "camera_motion_mean": 0.0396,
-    "camera_shift_px_mean": 2.94,
-    "camera_shift_px_max": 27.27,
+    "camera_motion_mean": 0.0597,
+    "camera_shift_px_mean": 8.2,
+    "camera_shift_px_max": 51.97,
     "capped_by_max_cut_pct": false,
     "params": {
       "sample_fps": 1.998003741641819,
-      "imgsz": 640,
+      "imgsz": 960,
       "conf": 0.1,
       "lost_secs": 8.0,
       "static_secs": 10.0,
       "min_cut_s": 10.0,
-      "pad_s": 2.0
+      "pad_s": 2.0,
+      "max_ball_px": 0.0,
+      "min_ball_px": 0.0,
+      "confirm": 2
     },
-    "runtime_s": 91.7,
+    "runtime_s": 449.9,
     "device": "cpu",
     "video_size": [
       1280,

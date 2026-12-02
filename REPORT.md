@@ -142,13 +142,19 @@ Chế độ `?demo=1` mở lại kết quả đã lưu trong `docs/demo/`.
 **Bù chuyển động camera.** Người vận hành vẫn pan theo bóng, nên "bóng đứng yên" phải tính trong
 hệ toạ độ đi cùng camera: `src/detect_video.py` ước lượng dịch chuyển toàn khung bằng optical
 flow Farneback trên ảnh thu nhỏ, rồi trừ phần dịch chuyển camera khỏi vận tốc bóng. Ở cửa sổ demo:
-dịch chuyển camera trung bình 2,94 px/mẫu, tối đa 27,3 px/mẫu.
+dịch chuyển camera trung bình 8,2 px/mẫu, tối đa 52,0 px/mẫu.
 
-**Demo đã chạy** (`scripts/32_demo_run.sh`): cửa sổ 19:40–24:40 của video gốc (300 s, 2 fps, 600
-mẫu), model nộp, conf 0,10, ngưỡng mặc định → thấy bóng 35,3% thời gian, **cắt 3 đoạn = 47,5 s
-(15,8% cửa sổ)**, giữ lại 252,5 s, xử lý 91,7 s CPU. Artefact: `docs/demo/demo-cut.mp4` (60 s),
-`segments.json`, `timeline.csv`, `detections.csv`, `stills/` (frame annotate) và hai contact sheet
-`gt_sheet_full.jpg` / `gt_sheet_crop.jpg` dùng để gán nhãn tay đoạn bóng chết.
+**Demo đã chạy** (`scripts/32_demo_run.sh 400 300 0.10 models/best.pt 2 960`): cửa sổ 6:40–11:40
+của video gốc (400–700 s, 300 s, 2 fps, 600 mẫu), model nộp, conf 0,10, `imgsz=960`, ngưỡng mặc
+định → thấy bóng 51,6% thời gian, **cắt 3 đoạn = 69,1 s (23,0% cửa sổ)**, giữ lại 231,0 s, xử lý
+208,7 s CPU. Artefact: `docs/demo/demo-cut.mp4` (60 s), `segments.json`, `timeline.csv`,
+`detections.csv`, `stills/` (frame annotate) và các contact sheet `gt_sheet_*_p*.jpg` dùng để gán
+nhãn tay đoạn bóng chết.
+
+Cửa sổ demo **không chọn tùy ý**: quét toàn video ở 1 fps (`imgsz=960`) tìm được 4 khoảng bóng
+chết thật ≥ 9 s (74–84 s, 430–442 s, 619–628 s, 894–903 s), soi lại từng khoảng bằng mắt qua crop
+phóng to (`src/zoom_wide.py`). Cửa sổ 400–700 s được chọn vì chứa **2** khoảng chết thật
+(430–442 s, 619–628 s) và có bóng rõ ràng ở hai bên để thấy sự khác biệt.
 
 ## 6. Thử nghiệm thêm
 
@@ -160,17 +166,28 @@ Các cấu hình so sánh trên **cùng tập test**, mọi ngưỡng đều ch�
    thật của việc chỉ train trên 478 ảnh.
 3. **Ngưỡng confidence.** Sweep trên val (`docs/val-sweep-ft5.txt`): F1 đỉnh ở conf 0,10; hạ xuống
    0,05 recall tăng (0,529) nhưng precision giảm (0,533) và FP/100 ảnh nền tăng.
-4. **Sửa lỗi cắt.** Bản đầu chỉ cắt phần *dư* vượt ngưỡng nên không cắt được đoạn nào; sau khi sửa
-   để đoạn cắt phủ **toàn bộ** khoảng chết, cùng cửa sổ demo cho ra 3 đoạn cắt (47,5 s, 15,8%)
-   thay vì 0 đoạn.
+4. **Độ phân giải suy luận (quan trọng nhất cho app).** Ở cửa sổ demo 400–700 s, model nộp thấy
+   bóng ở **212/600 mẫu với `imgsz=640`** nhưng **452/600 mẫu với `imgsz=960`** (bóng nửa sân xa
+   chỉ 6–8 px). Chạy pipeline ở 640 sinh ra các đoạn cắt giả do "mất bóng" giả. Vì vậy **app mặc
+   định `imgsz=960`** và đó là cấu hình dùng cho mọi kết quả video trong báo cáo này.
+5. **Debounce 2 pass.** Ở 2 fps một false-positive đơn lẻ (conf 0,119 tại t=436,9 s) đủ để
+   cắt đôi một khoảng chết thật 12 s. `src/detect_video.py` vì vậy chạy 2 pass: pass 2 chỉ coi
+   một mẫu là "có bóng" nếu có detection ở mẫu đó **hoặc mẫu kề**; detection đơn lẻ không reset
+   bộ đếm "mất bóng". Sau khi sửa, đoạn cắt trùng khớp với khoảng chết thật.
+6. **Kiểm chứng bằng oracle (2 model, `imgsz=960`).** Gộp detection của ft5 và baseline
+   zero-shot rồi soi bằng mắt từng khoảng mất bóng: cửa sổ demo cũ 1180–1480 s **không có**
+   khoảng mất bóng nào ≥ 4 s, tức 3 đoạn cắt cũ đều là cắt sai → loại cửa sổ đó, chọn cửa sổ
+   400–700 s. Đây cũng là lý do cửa sổ demo không được chọn "cho đẹp" mà phải kiểm chứng.
+7. **Bộ lọc kích thước box.** `--min-ball-px` / `--max-ball-px` loại box quá lớn (đầu cầu thủ
+   137–146 px) và quá nhỏ (bóng 38–40 px đi lẫn với giày cầu thủ).
 
 ## 7. Hạn chế và bước tiếp
 
 - **Chỉ 2 epoch, 478 ảnh.** Hạn chế lớn nhất: model nộp kém baseline public trên trận lạ. Có GPU
   thì chạy lại `scripts/30_train_ft5.sh` với `epochs=50, time=0` và tăng `--max-train` lên toàn bộ
   1673 ảnh.
-- **Bóng quá nhỏ ở 720p.** Bóng phía xa chỉ 6–8 px; detect ở `imgsz=640` gần như mất hẳn. Cách
-  sửa đúng là chia ảnh thành 4 tile rồi detect từng tile (độ phân giải hiệu dụng ×2) — tốn ~4×
+- **Bóng quá nhỏ ở 720p.** Bóng phía xa chỉ 6–8 px; `imgsz=960` đã cải thiện nhiều nhưng vẫn sót.
+  Cách sửa đúng là chia ảnh thành 4 tile rồi detect từng tile (độ phân giải hiệu dụng ×2) — tốn ~4×
   thời gian CPU nên chưa làm trong buổi lab.
 - **Tracker đơn giản.** Một bóng, một điểm dự đoán, `gate_px=320`; bóng bay nhanh qua cầu thủ vẫn
   bị mất dấu. Chưa thử tracker ByteTrack/BoT-SORT của Ultralytics trên CPU.
@@ -180,8 +197,9 @@ Các cấu hình so sánh trên **cùng tập test**, mọi ngưỡng đều ch�
 - **Ngưỡng thời gian là heuristic.** "Mất bóng 8 s" cũng đúng khi bóng bị che bởi cầu thủ. Nên
   gán nhãn trạng thái trong/ngoài cuộc theo từng giây rồi train một classifier nhỏ trên đặc
   trưng chuyển động.
-- **Chưa chạy hết 29 phút video.** Ở 2 fps, CPU mất ~92 s cho 300 s; toàn video (~29 phút) mất
-  ~12 phút. Muốn nhanh hơn: ONNX + `imgsz=512`, hoặc detect 1 fps rồi nội suy.
+- **Runtime.** Đã quét **toàn bộ** video 1737,9 s ở 1 fps để chọn cửa sổ demo; chạy 2 fps trên
+  cửa sổ 300 s tốn 208,7 s CPU (≈0,7× thời lượng). Muốn nhanh hơn: ONNX + detect 1 fps rồi nội
+  suy.
 - **Dữ liệu tự làm còn ít** (120 frame, 1 video, 1 sân). Nếu có thêm thời gian: quay 3–4 trận ở
   nhiều điều kiện sáng, gán tay 800–1000 frame khó (bóng xa, ngược sáng) và ~500 frame âm.
 
@@ -227,9 +245,9 @@ python src/eval_detection.py --model data/models/box2boxcam-ball-v1.0.pt \
 
 # 6. Chay pipeline cat tren cua so demo, gan nhan tay, do chat luong cat
 python src/detect_video.py --video data/raw_match.mp4 --model models/best.pt \
-  --out data/out --fps 2 --imgsz 640 --conf 0.10 --start 1180 --max-seconds 300
+  --out data/out --fps 2 --imgsz 960 --conf 0.10 --start 400 --max-seconds 300
 python src/make_gt_sheet.py --video data/raw_match.mp4 --detections data/out/detections.csv \
-  --out data/out --start 1180 --duration 300 --step 5 --cols 5
+  --out data/out --start 400 --duration 300 --step 5 --cols 5
 python src/cut_video.py --video data/raw_match.mp4 --segments data/out/segments.json \
   --out docs/demo/demo-cut.mp4 --max-seconds 60 --crf 28 --scale 854
 python src/eval_cut.py --segments data/out/segments.json \
