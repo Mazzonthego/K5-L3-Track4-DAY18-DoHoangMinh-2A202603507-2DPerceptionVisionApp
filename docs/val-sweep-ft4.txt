@@ -1,4 +1,4 @@
-# Val sweep: model=/mnt/e/Vinuni/TRACK-04/K5-L3-Track4-DAY18-DoHoangMinh-2A202603507-2DPerceptionVisionApp/models/best.pt split=val imgsz=640
+# Val sweep: model=/mnt/e/Vinuni/TRACK-04/K5-L3-Track4-DAY18-DoHoangMinh-2A202603507-2DPerceptionVisionApp/models/best_ft4.pt split=val imgsz=640
 
 | tap | conf | n_anh | n_gt | recall | precision | F1 |
 |---|---|---|---|---|---|---|

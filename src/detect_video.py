@@ -7,6 +7,9 @@ Ba tin hieu duoc dung (co the tat bang nguong lon):
 2. Bong dung yen       >= --static-secs (toc do < --static-speed px/s)
 3. Bong ra ngoai polygon san >= --outside-secs (chi bat khi truyen --polygon)
 
+Doan bi cat phu TOAN BO khoang chet (tu luc bong vua bi thay lan cuoi den khi bong quay lai),
+khong phai chi phan du vuot nguong.
+
 Ket qua: detections.csv, timeline.csv, segments.json (cuts/keep) va vai anh
 annotate de lam docs/errors.
 
@@ -136,7 +139,9 @@ def process(video: str, model_path: str, out_dir: str, sample_fps: float = 2.0,
         still_dir.mkdir(exist_ok=True)
 
     # tracker state
-    st = {"x": 0.0, "y": 0.0, "vx": 0.0, "vy": 0.0, "t": 0.0, "seen": -1e9, "have": False}
+    st = {"x": 0.0, "y": 0.0, "vx": 0.0, "vy": 0.0, "t": 0.0, "seen": -1e9, "have": False,
+          "static": 0.0, "static_start": None, "outside": 0.0, "outside_start": None,
+          "cam_x": 0.0, "cam_y": 0.0}
     trail: list[tuple[float, float]] = []
 
     det_rows, time_rows = [], []
@@ -217,21 +222,39 @@ def process(video: str, model_path: str, out_dir: str, sample_fps: float = 2.0,
             inside_now = detected and not outside
             # chay static
             if detected and speed < static_speed:
+                if st.get("static", 0.0) <= 0:
+                    st["static_start"] = t
                 st["static"] = st.get("static", 0.0) + dt
             else:
                 st["static"] = 0.0
+                st["static_start"] = None
             if detected and outside:
+                if st.get("outside", 0.0) <= 0:
+                    st["outside_start"] = t
                 st["outside"] = st.get("outside", 0.0) + dt
             else:
                 st["outside"] = 0.0
+                st["outside_start"] = None
 
-            out_flag = (missing >= lost_secs or st.get("static", 0.0) >= static_secs
-                        or st.get("outside", 0.0) >= outside_secs)
+            # Doan cat phu TOAN BO khoang chet: vi tri bat dau la luc bong vua bi
+            # phat hien lan cuoi (mất bóng) hoac luc bong bat dau dung yen,
+            # khong phai moc "da du dieu kien" (nguoc lai se bo sot phan lớn).
+            triggers: list[float] = []
+            if missing >= lost_secs:
+                triggers.append(st["seen"])
+            if st.get("static", 0.0) >= static_secs and st.get("static_start") is not None:
+                triggers.append(st["static_start"])
+            if st.get("outside", 0.0) >= outside_secs and st.get("outside_start") is not None:
+                triggers.append(st["outside_start"])
+            out_flag = bool(triggers)
+            cut_start = min(triggers) if triggers else t
+
             if out_flag:
                 if cur_run is not None and t - cur_run[1] <= merge_gap_s + dt:
                     cur_run[1] = t + dt
+                    cur_run[0] = min(cur_run[0], cut_start)
                 else:
-                    cur_run = [t, t + dt]
+                    cur_run = [cut_start, t + dt]
                     cuts_runs.append(cur_run)
             else:
                 cur_run = None

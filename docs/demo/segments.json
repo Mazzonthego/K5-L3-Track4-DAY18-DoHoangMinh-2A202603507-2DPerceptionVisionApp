@@ -1,0 +1,67 @@
+{
+  "cuts": [
+    [
+      1234.73,
+      1249.24
+    ],
+    [
+      1261.26,
+      1278.27
+    ],
+    [
+      1427.93,
+      1443.94
+    ]
+  ],
+  "keep": [
+    [
+      1180.0,
+      1234.73
+    ],
+    [
+      1249.24,
+      1261.26
+    ],
+    [
+      1278.27,
+      1427.93
+    ],
+    [
+      1443.94,
+      1480.0
+    ]
+  ],
+  "summary": {
+    "video": "data/raw_match.mp4",
+    "duration_s": 1737.92,
+    "analyzed_s": [
+      1180.0,
+      1480.0
+    ],
+    "n_samples": 600,
+    "detected_frac": 0.353,
+    "cut_seconds": 47.5,
+    "cut_pct": 15.8,
+    "keep_seconds": 252.5,
+    "n_cuts": 3,
+    "camera_motion_mean": 0.0396,
+    "camera_shift_px_mean": 2.94,
+    "camera_shift_px_max": 27.27,
+    "capped_by_max_cut_pct": false,
+    "params": {
+      "sample_fps": 1.998003741641819,
+      "imgsz": 640,
+      "conf": 0.1,
+      "lost_secs": 8.0,
+      "static_secs": 10.0,
+      "min_cut_s": 10.0,
+      "pad_s": 2.0
+    },
+    "runtime_s": 91.7,
+    "device": "cpu",
+    "video_size": [
+      1280,
+      720
+    ]
+  }
+}

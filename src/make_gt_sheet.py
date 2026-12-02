@@ -72,18 +72,23 @@ def build_tiles(video: str, dets, start: float, duration: float, step: float,
     return full_tiles, crop_tiles
 
 
-def grid(tiles, cols, path: Path):
+def grid(tiles, cols, path: Path, per_page: int = 20):
+    """Chia thanh nhieu trang, moi trang toi da per_page o (de soi tay khong bi nho qua)."""
     if not tiles:
         return
     h, w = tiles[0].shape[:2]
-    rows = math.ceil(len(tiles) / cols)
-    canvas = np.zeros((rows * h, cols * w, 3), dtype=np.uint8)
-    for i, tile in enumerate(tiles):
-        r, c = divmod(i, cols)
-        canvas[r * h:(r + 1) * h, c * w:(c + 1) * w] = tile
-    path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(path), canvas, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
-    print(f"OK {path} ({len(tiles)} tiles)")
+    pages = [tiles[i:i + per_page] for i in range(0, len(tiles), per_page)]
+    stem = path.stem
+    for p, page in enumerate(pages):
+        rows = math.ceil(len(page) / cols)
+        canvas = np.zeros((rows * h, cols * w, 3), dtype=np.uint8)
+        for i, tile in enumerate(page):
+            r, c = divmod(i, cols)
+            canvas[r * h:(r + 1) * h, c * w:(c + 1) * w] = tile
+        out = path.with_name(f"{stem}_p{p + 1}.jpg")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(out), canvas, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+        print(f"OK {out} ({len(page)} tiles)")
 
 
 def main() -> int:
@@ -103,7 +108,6 @@ def main() -> int:
     grid(full, args.cols, out / "gt_sheet_full.jpg")
     grid(crops, args.cols, out / "gt_sheet_crop.jpg")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

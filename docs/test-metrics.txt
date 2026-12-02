@@ -2,7 +2,7 @@
 
 model: /mnt/e/Vinuni/TRACK-04/K5-L3-Track4-DAY18-DoHoangMinh-2A202603507-2DPerceptionVisionApp/models/best.pt
 imgsz: 640
-conf: 0.25
+conf: 0.1
 dataset: data/combined2
 split: test
 
@@ -10,21 +10,21 @@ split: test
 
 | tap | so anh | so bong GT | recall@0.5 | precision@0.5 | F1@0.5 | mAP@0.5 | mAP@0.5:0.95 |
 |---|---|---|---|---|---|---|---|
-| all/test | 436 | 244 | 0.041 | 0.833 | 0.078 | 0.144 | 0.060 |
-| own_/test | 40 | 25 | 0.080 | 1.000 | 0.148 | 0.277 | 0.115 |
+| all/test | 436 | 244 | 0.266 | 0.596 | 0.368 | 0.314 | 0.155 |
+| own_/test | 40 | 25 | 0.680 | 0.586 | 0.630 | 0.682 | 0.414 |
 
 ## Dong tong hop (dung cho REPORT.md)
 
-Kết quả test: Recall@IoU0.5 = 0.041
-Kết quả test: Precision@IoU0.5 = 0.833
-Kết quả test: F1@IoU0.5 = 0.078
-Kết quả test: mAP@0.5 = 0.144
-Kết quả test: mAP@0.5:0.95 = 0.060
-Kết quả test: SmallBallRecall@IoU0.5 = 0.000
-Kết quả test: FPper100EmptyImages = 0.0
+Kết quả test: Recall@IoU0.5 = 0.266
+Kết quả test: Precision@IoU0.5 = 0.596
+Kết quả test: F1@IoU0.5 = 0.368
+Kết quả test: mAP@0.5 = 0.314
+Kết quả test: mAP@0.5:0.95 = 0.155
+Kết quả test: SmallBallRecall@IoU0.5 = 0.199
+Kết quả test: FPper100EmptyImages = 11.0
 
 ## Chi tiet
 
-- Bong nho (<=16 px) trong tap test: 166, recall 0.000
-- Anh khong co bong: 218, FP/100 anh = 0.0
-- Tong so du doan (conf>=0.25): 12
+- Bong nho (<=16 px) trong tap test: 166, recall 0.199
+- Anh khong co bong: 218, FP/100 anh = 11.0
+- Tong so du doan (conf>=0.1): 109
