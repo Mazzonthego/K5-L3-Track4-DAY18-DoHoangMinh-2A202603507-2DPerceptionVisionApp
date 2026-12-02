@@ -1,0 +1,11 @@
+# Val sweep: model=/mnt/e/Vinuni/TRACK-04/K5-L3-Track4-DAY18-DoHoangMinh-2A202603507-2DPerceptionVisionApp/models/best.pt split=val imgsz=640
+
+| tap | conf | n_anh | n_gt | recall | precision | F1 |
+|---|---|---|---|---|---|---|
+| all | 0.05 | 140 | 136 | 0.500 | 0.515 | 0.507 |
+| all | 0.10 | 140 | 136 | 0.434 | 0.670 | 0.527 |
+| all | 0.15 | 140 | 136 | 0.368 | 0.758 | 0.495 |
+| all | 0.25 | 140 | 136 | 0.294 | 0.816 | 0.432 |
+| all | 0.40 | 140 | 136 | 0.110 | 0.938 | 0.197 |
+
+Chon conf theo F1 tren val: conf=0.10 (R=0.434, P=0.670, F1=0.527)

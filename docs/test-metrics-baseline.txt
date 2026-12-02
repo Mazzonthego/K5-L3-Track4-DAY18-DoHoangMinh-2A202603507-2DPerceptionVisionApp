@@ -1,0 +1,30 @@
+# Ball detection - ket qua tren tap test (khong dung de chon model)
+
+model: data/models/box2boxcam-ball-v1.0.pt
+imgsz: 640
+conf: 0.25
+dataset: data/combined2
+split: test
+
+## Bang so lieu
+
+| tap | so anh | so bong GT | recall@0.5 | precision@0.5 | F1@0.5 | mAP@0.5 | mAP@0.5:0.95 |
+|---|---|---|---|---|---|---|---|
+| all/test | 436 | 244 | 0.324 | 0.693 | 0.441 | 0.388 | 0.232 |
+| own_/test | 40 | 25 | 0.560 | 0.700 | 0.622 | 0.740 | 0.566 |
+
+## Dong tong hop (dung cho REPORT.md)
+
+Kết quả test: Recall@IoU0.5 = 0.324
+Kết quả test: Precision@IoU0.5 = 0.693
+Kết quả test: F1@IoU0.5 = 0.441
+Kết quả test: mAP@0.5 = 0.388
+Kết quả test: mAP@0.5:0.95 = 0.232
+Kết quả test: SmallBallRecall@IoU0.5 = 0.217
+Kết quả test: FPper100EmptyImages = 10.1
+
+## Chi tiet
+
+- Bong nho (<=16 px) trong tap test: 166, recall 0.217
+- Anh khong co bong: 218, FP/100 anh = 10.1
+- Tong so du doan (conf>=0.25): 114
